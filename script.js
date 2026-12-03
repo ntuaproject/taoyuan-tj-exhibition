@@ -196,15 +196,43 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    /* 8. 觀展共鳴輕量互動 */
+    /* 【修改處 8】觀展共鳴複選互動 + 串接 Google 表單 */
+    const GOOGLE_FORM_ACTION = 'https://docs.google.com/forms/d/e/1FAIpQLSfXIXCDdgcmoAApCg4_2ye9xyc9roavtC39QWCoQTVOYTU3Dw/formResponse';
+    const GOOGLE_FORM_ENTRY_ID = 'entry.662054477';
+
     const thanksEl = document.getElementById('res-thanks');
     document.querySelectorAll('.res-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             if (btn.classList.contains('voted')) return;
             btn.classList.add('voted');
-            const countSpan = btn.querySelector('.res-count');
-            countSpan.textContent = String(parseInt(countSpan.textContent, 10) + 1);
-            thanksEl.textContent = '感謝您的回饋！';
+
+            const labelText = btn.querySelector('.res-text') ? .textContent.trim() || btn.dataset.key || '';
+            if (thanksEl) {
+                thanksEl.textContent = '感謝您的回饋！';
+            }
+
+            if (typeof window.gtag === 'function') {
+                window.gtag('event', 'visitor_resonance_click', {
+                    resonance_key: btn.dataset.key || '',
+                    resonance_label: labelText
+                });
+            }
+
+            if (labelText && GOOGLE_FORM_ACTION && GOOGLE_FORM_ENTRY_ID) {
+                const payload = new URLSearchParams();
+                payload.append(GOOGLE_FORM_ENTRY_ID, labelText);
+
+                fetch(GOOGLE_FORM_ACTION, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: payload.toString()
+                }).catch(() => {
+                    // no-cors 模式下背景送出，略過網路例外避免干擾使用者
+                });
+            }
         });
     });
 });

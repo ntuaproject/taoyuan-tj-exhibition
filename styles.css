@@ -333,20 +333,21 @@ body {
 }
 
 
-/* 將原本的 .reveal 改為以下寫法，確保錨點跳轉或視窗內元素不會卡在透明 */
+/* 預設保持可見，避免 JS 延遲或失效時出現整片空白 */
 
 .reveal {
-    opacity: 0;
-    transform: translateY(20px);
+    opacity: 1;
+    transform: translateY(0);
     transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     scroll-margin-top: 84px;
 }
 
-.reveal.visible,
-:target .reveal,
-.reveal:target {
-    opacity: 1;
-    transform: translateY(0);
+
+/* 僅在 JS 正常載入後，尚未進入視窗的元素才套用初始位移與透明 */
+
+html.js-ready .reveal:not(.visible) {
+    opacity: 0;
+    transform: translateY(20px);
 }
 
 

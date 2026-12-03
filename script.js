@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (btn.classList.contains('voted')) return;
             btn.classList.add('voted');
 
-            const labelText = btn.querySelector('.res-text') ? .textContent.trim() || btn.dataset.key || '';
+            const labelText = btn.querySelector('.res-text') ? btn.querySelector('.res-text').textContent.trim() : btn.dataset.key || '';
             if (thanksEl) {
                 thanksEl.textContent = '感謝您的回饋！';
             }
